@@ -39,12 +39,12 @@ class PriceDataModel {
     try {
       const limitValue = parseInt(limit) || 10;
       const query = `
-        SELECT * FROM price_data 
-        WHERE symbol = ? 
-        ORDER BY collected_at DESC 
-        LIMIT ${limitValue}
+        SELECT * FROM price_data
+        WHERE symbol = ?
+        ORDER BY collected_at DESC
+        LIMIT ?
       `;
-      const [rows] = await connection.execute(query, [symbol]);
+      const [rows] = await connection.execute(query, [symbol, limitValue]);
       return rows;
     } finally {
       connection.release();
@@ -96,11 +96,11 @@ class CollectionLogModel {
     try {
       const limitValue = parseInt(limit) || 100;
       const query = `
-        SELECT * FROM collection_logs 
-        ORDER BY collected_at DESC 
-        LIMIT ${limitValue}
+        SELECT * FROM collection_logs
+        ORDER BY collected_at DESC
+        LIMIT ?
       `;
-      const [rows] = await connection.execute(query);
+      const [rows] = await connection.execute(query, [limitValue]);
       return rows;
     } finally {
       connection.release();
@@ -112,17 +112,18 @@ class CollectionLogModel {
     try {
       const limitValue = parseInt(limit) || 50;
       let query = `
-        SELECT * FROM collection_logs 
+        SELECT * FROM collection_logs
         WHERE status = 'error'
       `;
       let values = [];
-      
+
       if (symbol) {
         query += ' AND symbol = ?';
         values.push(symbol);
       }
-      
-      query += ` ORDER BY collected_at DESC LIMIT ${limitValue}`;
+
+      query += ' ORDER BY collected_at DESC LIMIT ?';
+      values.push(limitValue);
 
       const [rows] = await connection.execute(query, values);
       return rows;
